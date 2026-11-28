@@ -10,12 +10,15 @@ export type Result = 'ok' | 'typo' | 'bad';
 export interface TaskRef { id: string; examId: string; section: 'reading' | 'language' | 'listening'; points: number; exam: { year: number; session: string; level: string }; content: any;
   /** a kulcsos feladat: csak lezárt kiosztásnál jön (a megoldás megnyitása) */ key?: any;
   /** a szójegyzék beküldés előtt látható címszavai (olvasásfeladatnál: önálló gyakorlás, vagy bekapcsolt szótárú kiosztás; SPEC 4.5) */ glossary?: GlossEntry[];
-  /** a megoldást elárulható címszavak: lezárt, bekapcsolt szótárú kiosztásnál (a kulccsal együtt) */ glossaryAfter?: GlossEntry[] }
+  /** a megoldást elárulható címszavak: lezárt, bekapcsolt szótárú kiosztásnál (a kulccsal együtt) */ glossaryAfter?: GlossEntry[];
+  /** rávezető segítség kérdésenként, két lépcső (SPEC 4.6): gyakorlásban mindig, kiosztásban bekapcsolva */ hints?: Record<string, string[]>;
+  /** a segítség magyarázata: lezárt, bekapcsolt segítségű kiosztásnál (a kulccsal együtt) */ explains?: Record<string, string> }
 export interface GlossEntry { forms: string[]; lemma: string; pos: string; en: string; hu: string; tip?: string }
 export interface Assignment { found: boolean; code: string; status: 'open' | 'closed'; audioMode: 'teacher' | 'student'; solutionVisibility: 'immediate' | 'after_close';
-  /** a tanár kiosztáskor bekapcsolta a szótárt */ glossary?: boolean; tasks: TaskRef[]; submitted: boolean }
+  /** a tanár kiosztáskor bekapcsolta a szótárt */ glossary?: boolean; /** … és a rávezető segítséget */ hints?: boolean; tasks: TaskRef[]; submitted: boolean }
 export interface TaskResult { id: string; score: number; max: number; results: { n: number; result: Result }[]; solutions: Record<string, any> | null;
-  /** a megoldást elárulható címszavak: csak a megoldással együtt */ glossaryAfter?: GlossEntry[] }
+  /** a megoldást elárulható címszavak: csak a megoldással együtt */ glossaryAfter?: GlossEntry[];
+  /** a segítség magyarázata kérdésenként: csak a megoldással együtt */ explains?: Record<string, string> }
 export interface SubmitResult { score: number; max: number; tasks: TaskResult[]; solutionsVisible: boolean }
 
 export async function getAssignment(code: string, deviceId: string): Promise<Assignment> {
@@ -25,7 +28,7 @@ export async function getAssignment(code: string, deviceId: string): Promise<Ass
     return data as Assignment;
   }
   const q = new URLSearchParams(location.search), p = (k: string) => encodeURIComponent(q.get(k) || '');
-  const r = await fetch(`/dev-api/assignment?code=${encodeURIComponent(code)}&device=${deviceId}&vis=${p('vis')}&st=${p('st')}&hang=${p('hang')}&szotar=${p('szotar')}`);
+  const r = await fetch(`/dev-api/assignment?code=${encodeURIComponent(code)}&device=${deviceId}&vis=${p('vis')}&st=${p('st')}&hang=${p('hang')}&szotar=${p('szotar')}&segitseg=${p('segitseg')}`);
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 }
@@ -72,7 +75,7 @@ export class SubmitError extends Error { constructor(public reason: string) { su
 export async function submit(code: string, nickname: string, deviceId: string, answers: Record<string, Record<string, unknown>>): Promise<SubmitResult> {
   // a vis és a szotar paraméter csak a helyi próba-háttérnek szól; élesben a kiosztás beállítása dönt
   const q = new URLSearchParams(location.search);
-  const body = { code, nickname, deviceId, answers, vis: q.get('vis') || undefined, szotar: q.get('szotar') || undefined };
+  const body = { code, nickname, deviceId, answers, vis: q.get('vis') || undefined, szotar: q.get('szotar') || undefined, segitseg: q.get('segitseg') || undefined };
   let r: Response;
   try {
     r = sb

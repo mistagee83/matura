@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { publicTask } from '../supabase/functions/_shared/grade.ts';
 import { splitGlossary } from '../supabase/functions/_shared/glossary.ts';
+import { splitHints } from '../supabase/functions/_shared/hints.ts';
 
 const root = new URL('../', import.meta.url);
 const dir = new URL('tartalom/', root);
@@ -38,6 +39,17 @@ for (const f of readdirSync(gdir).filter(f => /^20.*\.json$/.test(f)).sort()) {
   on conflict (task_id) do update set entries = excluded.entries, after_submit = excluded.after_submit;`);
   }
 }
+// rávezető segítség (SPEC 4.6): a két lépcső és a magyarázat külön oszlopban, mert a magyarázat csak a javítás után mehet ki
+const hdir = new URL('segitseg/', root);
+let nh = 0;
+for (const f of readdirSync(hdir).filter(f => /^20.*\.json$/.test(f)).sort()) {
+  const g = JSON.parse(readFileSync(new URL(f, hdir), 'utf8'));
+  for (const [taskId, items] of Object.entries(g.tasks) as [string, Record<string, { hint?: string[]; explain: string }>][]) {
+    const { hints, explains } = splitHints(items); nh++;
+    out.push(`insert into public.task_hints (task_id, hints, explains) values (${q(taskId)}, ${q(hints)}::jsonb, ${q(explains)}::jsonb)
+  on conflict (task_id) do update set hints = excluded.hints, explains = excluded.explains;`);
+  }
+}
 // próbakiosztások (1. szakasz): a két mintasor minden feladata, nyitva, azonnal látható megoldással
 for (const [code, exam] of [['MINTA24K', '2024-maj-kozep'], ['MINTA24E', '2024-maj-emelt']]) {
   out.push(`insert into public.assignments (code, audio_mode, solution_visibility, status) values (${q(code)}, 'student', 'immediate', 'open') on conflict (code) do nothing;`);
@@ -47,4 +59,4 @@ for (const [code, exam] of [['MINTA24K', '2024-maj-kozep'], ['MINTA24E', '2024-m
 }
 out.push('commit;', '');
 writeFileSync(new URL('supabase/seed.sql', root), out.join('\n'));
-console.log(`seed.sql: ${nt} feladat, ${ng} szójegyzék`);
+console.log(`seed.sql: ${nt} feladat, ${ng} szójegyzék, ${nh} segítség`);

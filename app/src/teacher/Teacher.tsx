@@ -289,6 +289,7 @@ function Library() {
   const [audioMode, setAudioMode] = useState<'teacher' | 'student'>('teacher');
   const [vis, setVis] = useState<'immediate' | 'after_close'>('after_close');
   const [glossary, setGlossary] = useState(false);
+  const [hints, setHints] = useState(false);
   const [busy, setBusy] = useState(false), [sendErr, setSendErr] = useState('');
   const [limit, setLimit] = useState(40);
 
@@ -318,7 +319,7 @@ function Library() {
 
   const assign = async () => {
     setBusy(true); setSendErr('');
-    try { const r = await createAssignment(groupId || null, picked, audioMode, vis, glossary); go(`/tanar/kiosztas/${r.id}`); }
+    try { const r = await createAssignment(groupId || null, picked, audioMode, vis, glossary, hints); go(`/tanar/kiosztas/${r.id}`); }
     catch { setSendErr('Nem sikerült kiosztani. Ellenőrizd az internetkapcsolatot, és próbáld újra.'); setBusy(false); }
   };
 
@@ -392,6 +393,11 @@ function Library() {
           <span className="t-sidehint">{!pickedTasks.length || hasGlossTasks
             ? 'A diák a nehezebb szavak jelentését egy koppintással előhívhatja (a beírandó szavakét és a válaszlehetőségekét nem). Gyakorlásra való; dolgozatnál hagyd kikapcsolva.'
             : 'Ezekhez a feladatokhoz nincs szótár, a beállítás nem számít.'}</span></span></label>
+
+      {/* rávezető segítség (SPEC 4.6): alapból ki */}
+      <label className="t-check"><input type="checkbox" checked={hints} onChange={(e) => setHints(e.target.checked)} />
+        <span><b>Rávezető segítség</b>
+          <span className="t-sidehint">A diák a kérdések mellett segítséget kérhet, amely rávezet, de nem mondja meg a megoldást; amikor a megoldást látja, magyarázatot is kap. Gyakorlásra való; dolgozatnál hagyd kikapcsolva.</span></span></label>
       {sendErr && <p className="t-err">{sendErr}</p>}
       <button className="pill primary t-assign" disabled={!picked.length || busy} onClick={assign}>{busy ? 'Kiosztás…' : 'Kiosztom és megosztom'}</button>
     </aside>
@@ -570,6 +576,7 @@ function AssignmentView({ id }: { id: string }) {
         <li>Hanganyag: {a.audio_mode === 'teacher' ? 'a tanár játssza le' : 'a diák saját eszközén'}</li>
         <li>Megoldás: {a.solution_visibility === 'immediate' ? 'azonnal látszik' : 'lezárás után látszik'}</li>
         {tasks.some((t) => !NO_GLOSS.has(t.kind)) && <li>Szótár: {a.glossary ? 'bekapcsolva' : 'kikapcsolva'}</li>}
+        <li>Rávezető segítség: {a.hints ? 'bekapcsolva' : 'kikapcsolva'}</li>
         <li>Kiosztva: {dateHu(a.created_at)}</li>
       </ul>
       <div className="t-panelfoot">

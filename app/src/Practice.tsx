@@ -121,7 +121,7 @@ function PracticeTask({ id }: { id: string }) {
         <div className="card score-card"><div className="big">{r.score} / {r.max}</div><div>pont</div></div>
         <p className="note">Lent látod, melyik válaszod jó és melyik nem, és a hibás helyeken a helyes választ.</p>
         {dictBar}
-        <Task task={t.content} ans={s.answers} set={() => {}} graded={r} audio={audio} gloss={gloss} />
+        <Task task={t.content} ans={s.answers} set={() => {}} graded={r} audio={audio} gloss={gloss} help={{ hints: t.hints, explains: r.explains }} />
         <div className="actions">
           <button className="pill ghost" onClick={() => { update((o) => ({ ...o, answers: {}, result: null })); scrollTo(0, 0); }}>Újra megoldom</button>
           {nextBtn}
@@ -148,7 +148,7 @@ function PracticeTask({ id }: { id: string }) {
     <Header title={title} sub={sub} right={`${real.length - empty} / ${real.length}`} back={back} />
     <main>
       {dictBar}
-      <Task key={t.id} task={t.content} ans={s.answers} set={setAns} audio={audio} gloss={gloss} />
+      <Task key={t.id} task={t.content} ans={s.answers} set={setAns} audio={audio} gloss={gloss} help={{ hints: t.hints }} />
     </main>
     <footer className="foot">
       {sendErr && <p className="warn">{sendErr}</p>}

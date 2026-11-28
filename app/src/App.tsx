@@ -78,6 +78,8 @@ function AssignmentView({ code }: { code: string }) {
     const list = a.glossary ? [...(t.glossary || []), ...(after || [])] : [];
     return list.length ? { list, on: dict } : undefined;
   };
+  // rávezető segítség, ha a tanár bekapcsolta (SPEC 4.6): a magyarázat csak akkor, amikor a megoldás is látható
+  const helpOf = (t: TaskRef, explains?: Record<string, string>) => (a.hints && (t.hints || explains) ? { hints: t.hints, explains } : undefined);
   const dictBar = (show: boolean) => show && <DictBar on={dict} set={setDict} />;
 
   // ---- eredmény ----
@@ -99,7 +101,8 @@ function AssignmentView({ code }: { code: string }) {
         {visible && tasks.map((t) => (<section key={t.id} className="graded">
           <h2>{SECTION[t.section]} – {t.content.number}. feladat <span className="muted">{r.tasks.find((x) => x.id === t.id)?.score} / {t.points}</span></h2>
           <Task task={t.content} ans={s.answers[t.id] || {}} set={() => {}} graded={gradedOf(t)} audio={studentAudio(t, a)}
-            gloss={glossOf(t, r.solutionsVisible ? r.tasks.find((x) => x.id === t.id)?.glossaryAfter : t.glossaryAfter)} />
+            gloss={glossOf(t, r.solutionsVisible ? r.tasks.find((x) => x.id === t.id)?.glossaryAfter : t.glossaryAfter)}
+            help={helpOf(t, r.solutionsVisible ? r.tasks.find((x) => x.id === t.id)?.explains : t.explains)} />
         </section>))}
         <div className="actions">
           {a.status === 'open' && <button className="pill ghost" onClick={() => update((o) => ({ ...o, answers: {}, index: 0, result: null }))}>Újra kitöltöm gyakorlásként</button>}
@@ -115,7 +118,7 @@ function AssignmentView({ code }: { code: string }) {
       : <>{dictBar(tasks.some((t) => glossOf(t)))}{tasks.map((t) => (<section key={t.id} className="graded">
         <h2>{SECTION[t.section]} – {t.content.number}. feladat</h2>
         <Task task={t.content} ans={s.answers[t.id] || {}} set={() => {}} keyOnly audio={studentAudio(t, a)}
-          graded={{ id: t.id, score: 0, max: 0, results: [], solutions: solOf(t) }} gloss={glossOf(t, t.glossaryAfter)} />
+          graded={{ id: t.id, score: 0, max: 0, results: [], solutions: solOf(t) }} gloss={glossOf(t, t.glossaryAfter)} help={helpOf(t, t.explains)} />
       </section>))}</>}
   </main></div>);
 
@@ -171,7 +174,7 @@ function AssignmentView({ code }: { code: string }) {
     <main>
       {tasks.length > 1 && <p className="muted step">{idx + 1} / {tasks.length} feladat</p>}
       {dictBar(!!glossOf(t))}
-      <Task key={t.id} task={t.content} ans={ans} set={setAns} audio={audio} gloss={glossOf(t)} />
+      <Task key={t.id} task={t.content} ans={ans} set={setAns} audio={audio} gloss={glossOf(t)} help={helpOf(t)} />
     </main>
     {confirmEmpty && <><div className="shade" onClick={() => setConfirmEmpty(false)} /><div className="sheet" role="dialog" aria-modal="true">
       <div className="sh"><span>Még üres: {totalEmpty} kérdés</span></div>

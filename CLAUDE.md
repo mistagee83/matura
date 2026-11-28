@@ -15,6 +15,7 @@ A forrásanyag (PDF, mp3, a digitalizáló eszközök) külön mappában van: `D
 | `eszkozok/fredoka-hu.py` | a címsorok betűje (Fredoka 600) az ő, ű, Ő, Ű betűvel, amely a Google Fontsról letölthetőből hiányzik; kimenet: `app/public/fonts/fredoka-matura-600.woff2` (OFL 1.1, a licenc mellette). A Fredokát ezért nem a Google Fontsról töltjük. |
 | `eszkozok/hang-feltoltes.ts` | a kivágott hangok feltöltése az R2 `matura-hang` tárolóba (wrangler) |
 | `app/src/teacher/trends.ts` | a csoportszintű trendek számolása (részenként, típusonként, leggyengébb típus, összevetés); a felület és a próbák is ezt használják |
+| `segitseg/` | rávezető segítség (SPEC 4.6), a forrásmappa `segitseg/` mappájának másolata; a seed `task_hints` táblába tölti, kettébontva (`_shared/hints.ts`): a két lépcső (`hints`) a feladattal megy ki (`practice_task()`, bekapcsolt kiosztásnál `get_assignment()`), a magyarázat (`explains`) csak a javítással (`practice`, `submit`) vagy lezárt kiosztásnál. Felület: „?” és „Miért?” gomb a kérdések mellett (`Task.tsx`), lap: `HelpSheet` (`gloss.tsx`); tanári pipa: „Rávezető segítség”. Próba: `tests/segitseg.test.ts` |
 | `supabase/migrations/` | adatbázis-séma és jogosultságok |
 | `supabase/functions/submit/` | beküldés és javítás (Edge Function) |
 | `supabase/functions/_shared/grade.ts` | a javító: a függvény és a próbák is ezt használják |
@@ -25,7 +26,7 @@ A forrásanyag (PDF, mp3, a digitalizáló eszközök) külön mappában van: `D
 ## Parancsok
 
 ```
-node --test tests/grade.test.ts tests/trendek.test.ts tests/szojegyzek.test.ts   # a javító, a trendek és a szójegyzék próbája
+node --test tests/grade.test.ts tests/trendek.test.ts tests/szojegyzek.test.ts tests/segitseg.test.ts   # a javító, a trendek, a szójegyzék és a segítség próbája
 node eszkozok/seed.ts               # supabase/seed.sql újragenerálása a tartalom/ alapján
 cd app && npm run dev               # http://localhost:5175 ; helyi próba-háttérrel, ha nincs .env.local
 cd app && npm run build             # típusellenőrzés és build

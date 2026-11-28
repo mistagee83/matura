@@ -210,3 +210,12 @@ header.top .back:focus-visible { outline: 2px solid var(--yellow); }
 .glsheet .tip { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
 .glsheet .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; color: var(--muted); }
 .glsheet .sub button { min-height: 40px; padding: 0 14px; border: 1.5px solid var(--sand); border-radius: 999px; background: var(--cream); font: 16px var(--exam); color: var(--deep); cursor: pointer; }
+
+/* rávezető segítség (SPEC 4.6) */
+.helpb { display: inline-grid; place-items: center; vertical-align: middle; flex: none; min-width: 32px; height: 32px; margin: 0 2px 0 6px; padding: 0 8px; border: 1.5px solid var(--sel-ink); border-radius: 999px; background: var(--white); color: var(--sel-ink); font: 600 15px var(--ui); cursor: pointer; line-height: 1; }
+.helpb.why { font-size: 13px; }
+.helpb.used { background: var(--sel-bg); }
+.helpsheet .step { margin: 10px 0 0; font-size: 16px; }
+.helpsheet .step b { display: block; font: 600 12px var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.helpsheet .step.explain { border-top: 1px solid var(--sand); padding-top: 10px; }
+.helpsheet .pill { margin-top: 12px; }

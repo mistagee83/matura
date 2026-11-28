@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
   if (JSON.stringify(answers).length > 200_000) return json({ error: 'too_large' }, 413);
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, serverKey(), { auth: { persistSession: false } });
-  const { data: a, error: e0 } = await db.from('assignments').select('id, status, solution_visibility, glossary').eq('code', code).maybeSingle();
+  const { data: a, error: e0 } = await db.from('assignments').select('id, status, solution_visibility, glossary, hints').eq('code', code).maybeSingle();
   if (e0) { console.error('assignments', e0); return json({ error: 'db' }, 500); }
   if (!a) return json({ error: 'not_found' }, 404);
   if (a.status !== 'open') return json({ error: 'closed' }, 409);
@@ -44,6 +44,13 @@ Deno.serve(async (req) => {
     if (eg) console.error('task_glossary', eg);
     for (const g of gl || []) after.set(g.task_id, g.after_submit);
   }
+  // bekapcsolt segítségnél a magyarázat (SPEC 4.6) is csak a megoldással együtt megy ki
+  const explains = new Map<string, unknown>();
+  if (a.hints && showSolutions) {
+    const { data: hl, error: eh } = await db.from('task_hints').select('task_id, explains').in('task_id', at.map((x) => x.task_id));
+    if (eh) console.error('task_hints', eh);
+    for (const h of hl || []) explains.set(h.task_id, h.explains);
+  }
   let score = 0, max = 0;
   const rows: any[] = [], tasks: any[] = [];
   for (const { task_id } of at) {
@@ -53,7 +60,7 @@ Deno.serve(async (req) => {
     score += g.score; max += g.max;
     for (const r of g.results) rows.push({ task_id, item_n: r.n, given: ans[r.n] ?? null, result: r.result });
     tasks.push({ id: task_id, score: g.score, max: g.max, results: g.results, solutions: showSolutions ? solutions(task) : null,
-      ...(after.has(task_id) ? { glossaryAfter: after.get(task_id) } : {}) });
+      ...(after.has(task_id) ? { glossaryAfter: after.get(task_id) } : {}), ...(explains.has(task_id) ? { explains: explains.get(task_id) } : {}) });
   }
 
   // eszközönként csak az első beküldés számít a statisztikába (SPEC 4.3)

@@ -40,6 +40,29 @@ export function glossMatcher(list: GlossEntry[]): Matcher | null {
   };
 }
 
+/** A *…* közötti szöveg angol (vizsgaszöveg-idézet, példamondat): dőlten, angol nyelvként jelenik meg (SPEC 4.6). */
+export const mdEn = (s: string): ReactNode[] => String(s).split(/(\*[^*]+\*)/).filter(Boolean)
+  .map((p, i) => (/^\*[^*]+\*$/.test(p) ? <i key={i} lang="en" className="exam">{p.slice(1, -1)}</i> : <span key={i}>{p}</span>));
+
+/** A rávezető segítség lapja (SPEC 4.6): beküldés előtt az első lépcső, a „Még segítség” gombra a második;
+ *  beküldés után a két lépcső és a magyarázat. Hallásnál beküldés előtt nincs segítség, csak utána magyarázat. */
+export function HelpSheet({ n, hint, explain, graded, onClose }: { n: number; hint?: string[]; explain?: string; graded: boolean; onClose: () => void }) {
+  const [level, setLevel] = useState(1);
+  const shown = graded ? (hint ? hint.length : 0) : Math.min(level, hint?.length || 0);
+  const names = ['Merre indulj', 'A szabály'];
+  return (
+    <div className="glsheet helpsheet" role="dialog" aria-label={`${n}. kérdés: ${graded ? 'magyarázat' : 'segítség'}`}>
+      <div className="in">
+        <div className="gh"><b>{n}. kérdés</b><i>{graded ? 'Magyarázat' : 'Segítség'}</i>
+          <button type="button" className="x" onClick={onClose} aria-label="Bezárás">×</button></div>
+        {(hint || []).slice(0, shown).map((h, i) => <p key={i} className="step"><b>{names[i]}</b>{mdEn(h)}</p>)}
+        {graded && explain && <p className="step explain"><b>Miért ez a megoldás</b>{mdEn(explain)}</p>}
+        {!graded && hint && level < hint.length && <button type="button" className="pill ghost" onClick={() => setLevel(level + 1)}>Még segítség</button>}
+      </div>
+    </div>
+  );
+}
+
 // a Szótár kapcsoló állását az eszköz megjegyzi (kényelmi beállítás; ha a tároló nem érhető el, kikapcsolva indul)
 const DICT_KEY = 'matura:szotar';
 export function useDict(): [boolean, (v: boolean) => void] {

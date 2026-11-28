@@ -4,12 +4,14 @@
 // Beküldés után (graded) a kérdések pipát vagy keresztet kapnak, és ha a kiosztás engedi, látszik a megoldás.
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import type { GlossEntry, TaskResult } from './api';
-import { GlossSheet, glossMatcher } from './gloss';
+import { GlossSheet, HelpSheet, glossMatcher } from './gloss';
 
 type Ans = Record<string, any>;
 interface Props { task: any; ans: Ans; set: (n: number, v: any) => void; graded?: TaskResult | null; audio?: ReactNode;
   /** csak a megoldás: lezárt kiosztás, a diák eredménye nélkül (pipa és kereszt nincs, minden kérdésnél látszik a helyes válasz) */ keyOnly?: boolean;
-  /** szójegyzék (önálló gyakorlás, SPEC 4.5): bekapcsolva a szöveg címszavai kiemelve, koppintásra magyarázat */ gloss?: { list: GlossEntry[]; on: boolean } }
+  /** szójegyzék (önálló gyakorlás, SPEC 4.5): bekapcsolva a szöveg címszavai kiemelve, koppintásra magyarázat */ gloss?: { list: GlossEntry[]; on: boolean };
+  /** rávezető segítség (SPEC 4.6): beküldés előtt „?” gomb a két lépcsővel, utána „Miért?” gomb a magyarázattal */
+  help?: { hints?: Record<string, string[]>; explains?: Record<string, string> } }
 
 const cleanW = (w: string) => w.toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/gi, '').replace(/[’‘]/g, "'");
 const gapCountIn = (s: string) => (s.match(/\{\{gap\}\}/g) || []).length;
@@ -34,11 +36,13 @@ export function toSubmit(task: any, ans: Ans): Ans {
   return out;
 }
 
-export default function Task({ task, ans, set, graded, audio, keyOnly, gloss }: Props) {
+export default function Task({ task, ans, set, graded, audio, keyOnly, gloss, help }: Props) {
   const [sheet, setSheet] = useState<number | null>(null);
+  const [helpN, setHelpN] = useState<number | null>(null);
+  const [helpUsed, setHelpUsed] = useState<Set<number>>(() => new Set());
   const [pick, setPick] = useState<{ e: GlossEntry; text: string } | null>(null);
   const gm = useMemo(() => (gloss?.on && gloss.list.length ? glossMatcher(gloss.list) : null), [gloss?.on, gloss?.list]);
-  const onPick = (e: GlossEntry, text: string) => { setSheet(null); setPick({ e, text }); };
+  const onPick = (e: GlossEntry, text: string) => { setSheet(null); setHelpN(null); setPick({ e, text }); };
   // a feladat saját szövege (cím, szövegrész; szövegrész híján a rövid szövegek az itemekben) a szójegyzék kiemelésével
   const G = (s: string): ReactNode => (gm ? gm(s, onPick) : s);
   const item = (n: number) => task.items.find((i: any) => i.n === n);
@@ -51,6 +55,15 @@ export default function Task({ task, ans, set, graded, audio, keyOnly, gloss }: 
   const showSol = (n: number) => !!keyOnly || res(n) === 'bad';
   const Fix = ({ n, text }: { n: number; text?: string }) => ((keyOnly || (res(n) && res(n) !== 'ok')) && text ? <span className="solution">✓ {text}</span> : null);
   const optText = (it: any, k: string) => pool(it).find((o: any) => o.key === k)?.text;
+  // a kérdés melletti segítséggomb: beküldés előtt „?”, ha van rávezetés; beküldés után „Miért?”, ha van magyarázat
+  const HelpBtn = ({ n }: { n: number }) => {
+    if (!help || n === 0) return null;
+    const why = done && !!help.explains?.[n], pre = !done && !!help.hints?.[n];
+    if (!why && !pre) return null;
+    return (<button type="button" className={'helpb' + (why ? ' why' : '') + (helpUsed.has(n) ? ' used' : '')}
+      aria-label={(why ? 'Magyarázat: ' : 'Segítség: ') + n + '. kérdés'}
+      onClick={() => { setSheet(null); setPick(null); setHelpN(n); setHelpUsed((s) => new Set(s).add(n)); }}>{why ? 'Miért?' : '?'}</button>);
+  };
 
   // ---- választós hézag (bank és szövegbe ágyazott feleletválasztás) ----
   const ChoiceGap = ({ it, block }: { it: any; block?: boolean }) => {
@@ -58,7 +71,7 @@ export default function Task({ task, ans, set, graded, audio, keyOnly, gloss }: 
     const s = sol(it.n);
     return (<>
       <button type="button" className={'gap' + (block ? ' block' : '') + (it.example ? ' ex' : '') + (text ? ' filled' : '') + mark(it.n)}
-        disabled={it.example || done} onClick={() => { setPick(null); setSheet(it.n); }} aria-label={`${it.example ? 'Példa' : it.n + '. hely'}: ${text || 'üres'}`}>
+        disabled={it.example || done} onClick={() => { setPick(null); setHelpN(null); setSheet(it.n); }} aria-label={`${it.example ? 'Példa' : it.n + '. hely'}: ${text || 'üres'}`}>
         <span className="n">{it.example ? 'pl.' : it.n}</span>
         <span className="t">{text || (!done && pool(it)[0]?.text.length > 25 ? 'Koppints a választáshoz' : '· · ·')}</span>
         <Sign n={it.n} />
@@ -99,7 +112,7 @@ export default function Task({ task, ans, set, graded, audio, keyOnly, gloss }: 
               const it = item(+m[1]); if (!it) return null;
               const block = par.startsWith(part + '\n');
               return (<span key={k}>{task.kind === 'text' ? TextIn({ it, gi: 0 }) : ChoiceGap({ it, block })}
-                {task.kind === 'text' && <><Sign n={it.n} /><Fix n={it.n} text={sol(it.n)?.text} /></>}</span>);
+                {task.kind === 'text' && <><Sign n={it.n} /><Fix n={it.n} text={sol(it.n)?.text} /></>}{HelpBtn({ n: it.n })}</span>);
             }
             if (part === '\n') return <br key={k} />;
             return part ? <span key={k}>{G(part)}</span> : null;
@@ -117,15 +130,15 @@ export default function Task({ task, ans, set, graded, audio, keyOnly, gloss }: 
     if (task.kind === 'text') {
       const parts = String(it.stem || '').split('{{gap}}');
       return (<div className={'item' + (it.example ? ' ex' : '') + mark(it.n)}>
-        <p className="stem exam">{head}{parts.map((p, i) => <span key={i}>{SG(p)}{i < parts.length - 1 && TextIn({ it, gi: i, inStem: true })}</span>)}<Sign n={it.n} /></p>
+        <p className="stem exam">{head}{parts.map((p, i) => <span key={i}>{SG(p)}{i < parts.length - 1 && TextIn({ it, gi: i, inStem: true })}</span>)}<Sign n={it.n} />{HelpBtn({ n: it.n })}</p>
         <Fix n={it.n} text={sol(it.n)?.text} />
       </div>);
     }
-    if (task.kind === 'bank') return (<div className={'item' + (it.example ? ' ex' : '') + mark(it.n)}><p className="stem exam">{head}{SG(it.stem)}</p>{ChoiceGap({ it, block: true })}</div>);
+    if (task.kind === 'bank') return (<div className={'item' + (it.example ? ' ex' : '') + mark(it.n)}><p className="stem exam">{head}{SG(it.stem)}{HelpBtn({ n: it.n })}</p>{ChoiceGap({ it, block: true })}</div>);
     const opts = it.options || task.options || [], v = [].concat(it.example ? it.answer : ans[it.n] ?? []) as string[];
     const right = new Set<string>(sol(it.n)?.keys || []);
     return (<div className={'item' + (it.example ? ' ex' : '') + mark(it.n)}>
-      <p className="stem exam">{head}{SG(it.stem)}<Sign n={it.n} /></p>
+      <p className="stem exam">{head}{SG(it.stem)}<Sign n={it.n} />{HelpBtn({ n: it.n })}</p>
       <div className={'opts' + (it.options ? ' col' : '')} role={task.kind === 'multi' ? 'group' : 'radiogroup'}>
         {opts.map((o: any) => {
           const on = v.includes(o.key);
@@ -152,7 +165,7 @@ export default function Task({ task, ans, set, graded, audio, keyOnly, gloss }: 
       <p className="stem exam"><span className="num">{it.example ? 'Példa' : it.n + '.'}</span>
         {words.map((w, i) => (<button type="button" key={i} className={'w' + (v && v !== 'OK' && v.i === i ? ' on' : '')} disabled={it.example || done}
           onClick={() => set(it.n, v && v !== 'OK' && v.i === i ? undefined : { i, w: cleanW(w) })}>{w}</button>))}
-        <Sign n={it.n} />
+        <Sign n={it.n} />{HelpBtn({ n: it.n })}
       </p>
       <button type="button" className={'opt okline' + (v === 'OK' ? ' on' : '')} disabled={it.example || done} onClick={() => set(it.n, v === 'OK' ? undefined : 'OK')}>
         <span className="k">✓</span><span>A sor helyes</span></button>
@@ -168,7 +181,7 @@ export default function Task({ task, ans, set, graded, audio, keyOnly, gloss }: 
       <p className="stem exam"><span className="num">{it.example ? 'Példa' : it.n + '.'}</span>
         {words.map((w, i) => (<button type="button" key={i} className={'w' + (v.i === i ? ' on' : '')} disabled={it.example || done}
           onClick={() => { const nv = { ...v }; if (nv.i === i) { delete nv.i; delete nv.w; } else { nv.i = i; nv.w = cleanW(w); } set(it.n, nv); }}>{w}</button>))}
-        <Sign n={it.n} />
+        <Sign n={it.n} />{HelpBtn({ n: it.n })}
       </p>
       <label className="fixin">A helyes szó:
         <input className="exam" value={v.text || ''} disabled={it.example || done} onChange={(e) => set(it.n, { ...v, text: e.target.value })}
@@ -182,7 +195,7 @@ export default function Task({ task, ans, set, graded, audio, keyOnly, gloss }: 
     let v: number[] = ans[it.n] || [];
     if (it.example) { const left = it.words.map((_: string, i: number) => i); v = it.accept[0].map((w: string) => { const k = left.findIndex((i: number) => it.words[i] === w); return left.splice(k, 1)[0]; }); }
     return (<div className={'item' + (it.example ? ' ex' : '') + mark(it.n)}>
-      <p className="stem"><span className="num">{it.example ? 'Példa' : it.n + '.'}</span><Sign n={it.n} /></p>
+      <p className="stem"><span className="num">{it.example ? 'Példa' : it.n + '.'}</span><Sign n={it.n} />{HelpBtn({ n: it.n })}</p>
       <div className="seq exam"><b>{it.first}</b>
         {v.map((wi, k) => (<button type="button" key={k} className="w pick" disabled={it.example || done} onClick={() => set(it.n, v.filter((_, j) => j !== k))}>{it.words[wi]}</button>))}
         <b>{it.end || '.'}</b></div>
@@ -232,6 +245,7 @@ export default function Task({ task, ans, set, graded, audio, keyOnly, gloss }: 
         : task.layout === 'stems' ? task.items.map((it: any) => <Fragment key={it.n}>{StemRow({ it })}</Fragment>) : null}
       {task.kind === 'lines' && task.outro && <p className="exam">{task.outro}</p>}
       {Sheet()}
+      {helpN != null && help && <HelpSheet key={helpN + (done ? 'k' : 'e')} n={helpN} hint={help.hints?.[helpN]} explain={help.explains?.[helpN]} graded={done} onClose={() => setHelpN(null)} />}
       {gm && pick && <GlossSheet key={pick.e.lemma + '|' + pick.text} pick={pick} list={gloss!.list} onPick={onPick} onClose={() => setPick(null)} />}
     </div>
   );
