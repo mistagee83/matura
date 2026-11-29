@@ -570,7 +570,7 @@
      "examType": "szóbank (szavak visszahelyezése)",
      "points": 8,
      "instructions": [
-      "You are going to read a joke about choosing the right present.Some words are missing from the text.",
+      "You are going to read a joke about choosing the right present. Some words are missing from the text.",
       "Your task is to choose the most appropriate word from the list (A-M) for each gap (9-16) in the text. Write the letter of the appropriate word in the white box.",
       "Each word can be used once.",
       "There are three extra words that you do not need to use."
