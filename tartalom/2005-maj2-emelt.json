@@ -761,12 +761,10 @@
      ],
      "title": "HERO OF THE MONTH",
      "body": [
-      "Lydia Nash, the student who gave her £16,000 Who Wants to be a Millionaire? prize to charity ‘I didn’t want the Millionaire team to think I {{0}} some sort of do-gooder,’ says Lydia Nash. ‘But {{10}} was never any question that I wouldn’t give my winnings to the orphans I’d met during my gap year in Thailand.’",
-      "Oxford University student Lydia won £16,000 on the show in October 2003. But rather",
-      "{{11}} thoughts of paying off her student debts, {{12}} was the children of Pakkred, a tiny village outside Bangkok, who flashed into her mind when she heard Chris Tarrant’s familiar voice telling her {{13}} much she’d won.",
-      "She’d heard about the children’s suffering two years before, when she’d worked with Wasan Saenwian, a former Buddhist monk, {{14}} set up a foundation for children with disabilities in Thailand. His mission was to save the disabled orphans who {{15}} forced to live in horrendous, run-down orphanages. Thanks {{16}} the publicity Lydia generated and with the help of her donation, he can now finish building special centres",
-      "{{17}} the disabled children can get the medical support they need. Lydia went back to Thailand six months after her win. ‘The children were all playing football or watering the flowers. They were so grateful, {{18}} was fantastic. I’m not a saint. I think if anyone",
-      "{{19}} seen that poverty, they would have done the same,’ says Lydia."
+      "Lydia Nash, the student who gave her £16,000 Who Wants to be a Millionaire? prize to charity",
+      "‘I didn’t want the Millionaire team to think I {{0}} some sort of do-gooder,’ says Lydia Nash. ‘But {{10}} was never any question that I wouldn’t give my winnings to the orphans I’d met during my gap year in Thailand.’",
+      "Oxford University student Lydia won £16,000 on the show in October 2003. But rather {{11}} thoughts of paying off her student debts, {{12}} was the children of Pakkred, a tiny village outside Bangkok, who flashed into her mind when she heard Chris Tarrant’s familiar voice telling her {{13}} much she’d won.",
+      "She’d heard about the children’s suffering two years before, when she’d worked with Wasan Saenwian, a former Buddhist monk, {{14}} set up a foundation for children with disabilities in Thailand. His mission was to save the disabled orphans who {{15}} forced to live in horrendous, run-down orphanages. Thanks {{16}} the publicity Lydia generated and with the help of her donation, he can now finish building special centres {{17}} the disabled children can get the medical support they need. Lydia went back to Thailand six months after her win. ‘The children were all playing football or watering the flowers. They were so grateful, {{18}} was fantastic. I’m not a saint. I think if anyone {{19}} seen that poverty, they would have done the same,’ says Lydia."
      ],
      "grading": {
       "spelling": "strict",
@@ -947,7 +945,7 @@
      "instructions": [
       "You are going to read an article about the history of tattoos. In most lines there is one word that should not be there. It is either grammatically incorrect or does not fit in with the sense of the text.",
       "Read the text and then copy the extra word in the space provided after each line.",
-      "Some lines are correct. Indicate these lines with a tick (9).",
+      "Some lines are correct. Indicate these lines with a tick (✓).",
       "The task begins with two examples (0)."
      ],
      "title": "THE HISTORY OF TATTOOS",
