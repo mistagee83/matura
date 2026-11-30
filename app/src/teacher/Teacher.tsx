@@ -377,9 +377,8 @@ function Library() {
       <fieldset className="t-radio"><legend className="t-sidelabel">Hanganyag</legend>
         {([['teacher', 'Én játszom le az órán'], ['student', 'A diák hallgatja a saját eszközén']] as const).map(([v, l]) =>
           <label key={v} className={audioMode === v ? 'on' : ''}><input type="radio" name="audio" checked={audioMode === v} onChange={() => setAudioMode(v)} />{l}</label>)}
-        <p className="t-sidehint">{hasListening ? (audioMode === 'teacher' ? 'A hangot a kiosztás oldaláról indítod, a kivetítő vagy a hangszóró mellől; a diákok telefonján nincs lejátszó.'
-          : 'A diákok a saját telefonjukon hallgatják, fülhallgatóval; a lejátszó a feladat tetején van.')
-          : 'Ebben a kiosztásban nincs hallásfeladat, a beállítás nem számít.'}</p>
+        {hasListening && <p className="t-sidehint">{audioMode === 'teacher' ? 'A hangot a kiosztás oldaláról indítod, a kivetítő vagy a hangszóró mellől; a diákok telefonján nincs lejátszó.'
+          : 'A diákok a saját telefonjukon hallgatják, fülhallgatóval; a lejátszó a feladat tetején van.'}</p>}
       </fieldset>
 
       <fieldset className="t-radio pills"><legend className="t-sidelabel">A megoldást a diák</legend>
