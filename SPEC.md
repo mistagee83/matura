@@ -333,7 +333,7 @@ Több feladatból álló kiosztásnál a feladatok egymás után jönnek, a diá
 
 - **Regisztráció és belépés:** Google-fiókkal, vagy e-mail-címmel és jelszóval; elfelejtett jelszó visszaállítása e-mailben.
 - **Csoportok:** létrehozás, átnevezés, archiválás. Egy csoport: név és szint. Diáklista nincs.
-- **Feladattár:** szűrés szint, vizsgarész, feladattípus és év szerint; előnézet; jelzés, ha a kiválasztott csoport már megoldotta a feladatot.
+- **Feladattár:** szűrés szint, vizsgarész, feladattípus és év szerint; előnézet, kérésre megoldással és a rávezető segítség magyarázatával (11./27.); jelzés, ha a kiválasztott csoport már megoldotta a feladatot.
 - **Kiosztás:** egy vagy több feladat, csoport, hangmód, a megoldás láthatósága.
 - **Megosztás:** rövid kód, link és QR-kód, kivetítésre alkalmas nézetben.
 - **Élő nézet:** az érkező beküldések becenévvel és pontszámmal; a nevek kivetítéskor elrejthetők; tanári hanglejátszó.
@@ -686,6 +686,7 @@ A tartalom digitalizálása és a hang feldolgozása az 1. szakasztól párhuzam
 24. **Szótár a tanári kiosztásban (2026-11-28):** a megrendelő kérésére a tanár kiosztásonként bekapcsolhatja; alapból ki (4.5).
 25. **Rávezető segítség (2026-11-28):** magyarul (angol változattal összevetve is); az önálló gyakorlásban mindig, a kiosztásban tanári kapcsolóval; mind a 91 lapon kész (2026-11-29, 4.6).
 26. **Szójegyzék a nyelvhelyességre és a hallásra is (2026-11-28):** a megrendelő kérésére, szűkített változatban, csak a feladat szövegére (4.5).
+27. **Megoldás a feladattár előnézetében (2026-11-30):** a megrendelő kérésére a tanár kiosztás nélkül is megnézheti egy feladat megoldókulcsát és a magyarázatokat (az előnézet „Megoldással” gombja). A kulcs tábla továbbra sem olvasható közvetlenül; a `teacher_task_key()` függvény feladatonként, csak bejelentkezett tanárnak adja ki. Indok: a nyílt regisztráció miatt egy diák is lehet „tanár”, de ez új kitettséget nem jelent, mert az önálló gyakorlás fiók nélkül is megmutatja bármely feladat megoldását a beküldés után.
 
 ### Digitalizálás közben hozott döntések (2026-11-24; a megrendelő mind az ötöt megerősítette, 2026-11-26)
 

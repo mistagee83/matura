@@ -10,7 +10,7 @@ import Player, { clipUrl } from '../Player';
 import { solutions } from '../../../supabase/functions/_shared/grade';
 import {
   sb, authError, loadGroups, createGroup, updateGroup, deleteGroup, loadAssignments, loadAssignment, deleteAssignment, createAssignment,
-  loadLibrary, loadTaskContent, loadSubmissions, deleteSubmission, taskLabel, SECTION, SECTION_LONG,
+  loadLibrary, loadTaskContent, loadTaskKey, loadSubmissions, deleteSubmission, taskLabel, SECTION, SECTION_LONG,
   loadTaskContents, setAssignmentStatus, loadStats, loadClosedKeys, watchSubmissions, loadTrends, type Stats,
   type Group, type Level, type LibTask, type AssignmentRow, type SubmissionRow, type Section,
 } from './data';
@@ -422,17 +422,34 @@ function WritingCard() {
 
 function Preview({ t, picked, toggle, close }: { t: LibTask; picked: boolean; toggle: () => void; close: () => void }) {
   const [content, setContent] = useState<any>(null), [err, setErr] = useState(false);
+  // a megoldás kérésre töltődik be (SPEC 11./27.): kulcs és magyarázat, mintha a kiosztás le volna zárva
+  const [showKey, setShowKey] = useState(false);
+  const [key, setKey] = useState<{ sol: Record<string, any>; explains: Record<string, string> } | null>(null), [keyErr, setKeyErr] = useState(false);
   useEffect(() => { loadTaskContent(t.id).then(setContent).catch(() => setErr(true)); }, [t.id]);
+  useEffect(() => {
+    if (!showKey || key) return;
+    setKeyErr(false);
+    loadTaskKey(t.id).then((r) => { if (!r?.key) throw new Error('no key'); setKey({ sol: solutions(r.key), explains: r.explains || {} }); })
+      .catch(() => { setKeyErr(true); setShowKey(false); });
+  }, [showKey, t.id]);
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
+  const keyOn = showKey && !!key;
   return (<><div className="shade" onClick={close} />
     <div className="t-preview" role="dialog" aria-modal="true" aria-label={`Előnézet: ${taskLabel(t)}`}>
       <div className="t-phead"><div><b>{taskLabel(t)}</b><small>{t.exams.level}szint · {SECTION_LONG[t.section]} · {t.points} pont</small></div>
+        <button className="pill ghost" aria-pressed={showKey} disabled={!content} onClick={() => setShowKey(!showKey)}>
+          {showKey ? (key ? 'Elrejtem a megoldást' : 'Betöltöm…') : 'Megoldással'}</button>
         <button className={'pill ' + (picked ? 'ghost' : 'primary')} onClick={toggle}>{picked ? 'Kiveszem' : 'Kiválasztom'}</button>
         <button className="t-x big" aria-label="Előnézet bezárása" onClick={close}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
       <div className="t-pbody">
+        {keyErr && <p className="warn">Nem sikerült betölteni a megoldást. Ellenőrizd az internetkapcsolatot, és próbáld újra.</p>}
+        {keyOn && Object.keys(key!.explains).length > 0 && <p className="note">A kérdések melletti „Miért?” gomb a magyarázatot mutatja.</p>}
         {err ? <p className="warn">Nem sikerült betölteni a feladatot.</p> : !content ? <div className="skel" />
-          : <Task task={content} ans={{}} set={() => {}} audio={content.audio ? <div className="note">Hallásfeladat: a diák a hanganyag mellett tölti ki.</div> : null} />}
+          : <Task key={keyOn ? 'key' : 'task'} task={content} ans={{}} set={() => {}}
+              audio={content.audio ? <div className="note">Hallásfeladat: a diák a hanganyag mellett tölti ki.</div> : null}
+              {...(keyOn ? { keyOnly: true, graded: { id: t.id, score: 0, max: 0, results: [], solutions: key!.sol },
+                help: Object.keys(key!.explains).length ? { explains: key!.explains } : undefined } : {})} />}
       </div>
     </div></>);
 }

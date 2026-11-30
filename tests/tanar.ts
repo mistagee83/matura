@@ -56,6 +56,11 @@ const lib = await rest(A.token, 'GET', 'tasks?select=id,section,kind,exam_type,p
 ok(lib.ok && lib.data.length === 949, `a feladattár olvasható bejelentkezve (${lib.data.length} feladat)`);
 const keys = await rest(A.token, 'GET', 'task_keys?select=task_id&limit=1');
 ok(!keys.ok || keys.data.length === 0, `a kulcs bejelentkezve sem olvasható → ${keys.status}`);
+// a feladattár előnézete megoldással (SPEC 11./27.): feladatonként, csak tanárnak
+const tk = await rest(A.token, 'POST', 'rpc/teacher_task_key', { p_id: '2024-maj-kozep-R3' });
+ok(tk.ok && Array.isArray(tk.data?.key?.items) && typeof tk.data?.explains === 'object', `a tanár egy feladat megoldását megnézheti kiosztás nélkül → ${tk.status}`);
+const tkAnon = await rest(undefined, 'POST', 'rpc/teacher_task_key', { p_id: '2024-maj-kozep-R3' });
+ok(!tkAnon.ok, `bejelentkezés nélkül a megoldás nem kérhető le → ${tkAnon.status}`);
 const anonLib = await rest(undefined, 'GET', 'tasks?select=id&limit=1');
 ok(!anonLib.ok || anonLib.data.length === 0, 'a feladattár bejelentkezés nélkül nem olvasható');
 const anonGroups = await rest(undefined, 'GET', 'groups?select=id&limit=1');

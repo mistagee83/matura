@@ -45,7 +45,7 @@ Helyi próbakódok (csak a fejlesztői kiszolgálón, `.env.local` nélkül vagy
 - A felület magyar és tegeződő, a vizsgaszöveg angol, változtatás nélkül. Emoji és felkiáltójel nincs a felületi szövegben. A helyes és a hibás válasz ikonnal is különbözik.
 - A diákoldal 360 px-től működik vízszintes görgetés nélkül.
 - Titkos kulcs (service role, adatbázis-jelszó) nem kerülhet a tárolóba és a felületbe.
-- A tanár csak a sajátját látja: minden tanári tábla sorszintű szabállyal szűrt (`supabase/migrations/…_tanar.sql`); új tanári táblánál szabály, táblajog és próba (`tests/tanar.ts`) is kell. A kiosztás csak a `create_assignment()` függvénnyel jön létre (ez adja a kódot: 6 jel, 0/O és 1/I nélkül). A kulcs (`task_keys`) bejelentkezett tanárnak sem olvasható, mert bárki regisztrálhat.
+- A tanár csak a sajátját látja: minden tanári tábla sorszintű szabállyal szűrt (`supabase/migrations/…_tanar.sql`); új tanári táblánál szabály, táblajog és próba (`tests/tanar.ts`) is kell. A kiosztás csak a `create_assignment()` függvénnyel jön létre (ez adja a kódot: 6 jel, 0/O és 1/I nélkül). A kulcs (`task_keys`) bejelentkezett tanárnak sem olvasható közvetlenül, mert bárki regisztrálhat; a feladattár előnézete feladatonként a `teacher_task_key()` függvénnyel kéri le (SPEC 11./27.).
 
 ## Állapot
 

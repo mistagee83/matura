@@ -40,6 +40,9 @@ export function loadLibrary(): Promise<LibTask[]> {
   return libCache;
 }
 export const loadTaskContent = async (id: string) => (check(await must().from('tasks').select('content').eq('id', id).single()) as any).content;
+/** A feladattár előnézetéhez: a kulcsos feladat és a magyarázatok, kiosztás nélkül (csak tanárnak, SPEC 11./27.). */
+export const loadTaskKey = async (id: string) =>
+  check(await must().rpc('teacher_task_key', { p_id: id })) as { key: any; explains: Record<string, string> } | null;
 
 export const loadGroups = async () => check(await must().from('groups').select('id, name, level, archived, created_at').order('created_at')) as Group[];
 export const createGroup = async (name: string, level: Level) => check(await must().from('groups').insert({ name: name.trim(), level }).select().single()) as Group;
