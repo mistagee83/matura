@@ -389,15 +389,12 @@ function Library() {
 
       {/* szójegyzék a feladatok szövegéhez (SPEC 4.5): olvasásnál bőven, nyelvhelyességnél és hallásnál szűkítve; alapból ki, mert a vizsgán nincs szótár */}
       <label className="t-check"><input type="checkbox" checked={glossary} onChange={(e) => setGlossary(e.target.checked)} />
-        <span><b>Szótár a feladatok szövegéhez</b>
-          <span className="t-sidehint">{!pickedTasks.length || hasGlossTasks
-            ? 'A diák a nehezebb szavak jelentését egy koppintással előhívhatja (a beírandó szavakét és a válaszlehetőségekét nem). Gyakorlásra való; dolgozatnál hagyd kikapcsolva.'
-            : 'Ezekhez a feladatokhoz nincs szótár, a beállítás nem számít.'}</span></span></label>
+        <span><b>Szótár a feladatok szövegéhez<InfoTip label="Mit tud a szótár?">A diák a nehezebb szavak jelentését egy koppintással előhívhatja (a beírandó szavakét és a válaszlehetőségekét nem). Gyakorlásra való; dolgozatnál hagyd kikapcsolva.</InfoTip></b>
+          {pickedTasks.length > 0 && !hasGlossTasks && <span className="t-sidehint">Ezekhez a feladatokhoz nincs szótár.</span>}</span></label>
 
       {/* rávezető segítség (SPEC 4.6): alapból ki */}
       <label className="t-check"><input type="checkbox" checked={hints} onChange={(e) => setHints(e.target.checked)} />
-        <span><b>Rávezető segítség</b>
-          <span className="t-sidehint">A diák a kérdések mellett segítséget kérhet, amely rávezet, de nem mondja meg a megoldást; amikor a megoldást látja, magyarázatot is kap. Gyakorlásra való; dolgozatnál hagyd kikapcsolva.</span></span></label>
+        <span><b>Rávezető segítség<InfoTip label="Mit tud a rávezető segítség?">A diák a kérdések mellett segítséget kérhet, amely rávezet, de nem mondja meg a megoldást; amikor a megoldást látja, magyarázatot is kap. Gyakorlásra való; dolgozatnál hagyd kikapcsolva.</InfoTip></b></span></label>
       {sendErr && <p className="t-err">{sendErr}</p>}
       <button className="pill primary t-assign" disabled={!picked.length || busy} onClick={assign}>{busy ? 'Kiosztás…' : 'Kiosztom és megosztom'}</button>
     </aside>
@@ -418,6 +415,16 @@ function WritingCard() {
     <p className="muted small">A Writing Review a Mr. Andrew's EdTech Hub része, saját fiókkal működik; az érettségi feladattár a Hub pass része. A Maturából semmilyen adat nem megy át.</p>
     <a className="pill primary" href={WRITING_REVIEW_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Megnyitom a Writing Review-t</a>
   </section>);
+}
+
+/** Kis „?” gomb a beállítás címe mellett; kattintásra kinyílik a magyarázat. A címkén belül van, ezért a kattintás nem billenti át a pipát. */
+function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const stop = (e: React.SyntheticEvent) => { e.preventDefault(); e.stopPropagation(); };
+  return (<>
+    <button type="button" className="t-info" aria-label={label} aria-expanded={open} onClick={(e) => { stop(e); setOpen(!open); }}>?</button>
+    {open && <span className="t-infotext" onClick={stop}>{children}</span>}
+  </>);
 }
 
 function Preview({ t, picked, toggle, close }: { t: LibTask; picked: boolean; toggle: () => void; close: () => void }) {

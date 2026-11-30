@@ -259,3 +259,8 @@
 .t-check:has(input:checked) { background: var(--deep); border-color: var(--yellow); color: var(--white); }
 .t-check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--yellow); cursor: pointer; }
 .t-check b { display: block; font-weight: 600; margin-bottom: 2px; }
+/* a beállítás magyarázata kis „?” gomb mögött */
+.t-info { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 8px; padding: 0; vertical-align: 1px; border-radius: 999px; border: 1.5px solid currentColor; background: transparent; color: inherit; font: 700 13px var(--ui); line-height: 1; cursor: pointer; opacity: .75; position: relative; }
+.t-info::after { content: ''; position: absolute; inset: -11px; } /* 44 px-es érintési terület */
+.t-info:hover, .t-info[aria-expanded="true"] { opacity: 1; }
+.t-infotext { display: block; margin-top: 6px; font-weight: 400; font-size: 13px; line-height: 1.45; cursor: auto; }
